@@ -30,16 +30,16 @@ CPP_DEPS += \
 src/%.o: ../src/%.cpp
 	@echo 'Building file: $<'
 	@echo 'Invoking: NVCC Compiler'
-	/usr/local/cuda/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/tp-home002/ngac/cuda-workspace/matrice/src" -O0 -Xcompiler -fPIC -gencode arch=compute_32,code=sm_32  -odir "src" -M -o "$(@:%.o=%.d)" "$<"
-	/usr/local/cuda/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/tp-home002/ngac/cuda-workspace/matrice/src" -O0 -Xcompiler -fPIC --compile  -x c++ -o  "$@" "$<"
+	/usr/local/cuda-10.1/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/gac/L2S_Programmation/TP_GPU/TP_matrice_CUDA_10/src" -O3 -Xcompiler -fPIC -gencode arch=compute_52,code=sm_52  -odir "src" -M -o "$(@:%.o=%.d)" "$<"
+	/usr/local/cuda-10.1/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/gac/L2S_Programmation/TP_GPU/TP_matrice_CUDA_10/src" -O3 -Xcompiler -fPIC --compile  -x c++ -o  "$@" "$<"
 	@echo 'Finished building: $<'
 	@echo ' '
 
 src/%.o: ../src/%.cu
 	@echo 'Building file: $<'
 	@echo 'Invoking: NVCC Compiler'
-	/usr/local/cuda/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/tp-home002/ngac/cuda-workspace/matrice/src" -O0 -Xcompiler -fPIC -gencode arch=compute_32,code=sm_32  -odir "src" -M -o "$(@:%.o=%.d)" "$<"
-	/usr/local/cuda/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/tp-home002/ngac/cuda-workspace/matrice/src" -O0 -Xcompiler -fPIC --compile --relocatable-device-code=false -gencode arch=compute_32,code=compute_32 -gencode arch=compute_32,code=sm_32  -x cu -o  "$@" "$<"
+	/usr/local/cuda-10.1/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/gac/L2S_Programmation/TP_GPU/TP_matrice_CUDA_10/src" -O3 -Xcompiler -fPIC -gencode arch=compute_52,code=sm_52  -odir "src" -M -o "$(@:%.o=%.d)" "$<"
+	/usr/local/cuda-10.1/bin/nvcc -I/usr/local/cuda/samples/common/inc -I"/home/gac/L2S_Programmation/TP_GPU/TP_matrice_CUDA_10/src" -O3 -Xcompiler -fPIC --compile --relocatable-device-code=false -gencode arch=compute_52,code=compute_52 -gencode arch=compute_52,code=sm_52  -x cu -o  "$@" "$<"
 	@echo 'Finished building: $<'
 	@echo ' '
 

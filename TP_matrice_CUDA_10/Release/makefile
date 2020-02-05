@@ -9,7 +9,7 @@ RM := rm -rf
 # All of the sources participating in the build are defined here
 -include sources.mk
 -include subdir.mk
--include src/subdir.mk
+-include src/CPP/subdir.mk
 
 OS_SUFFIX := $(subst Linux,linux,$(subst Darwin/x86_64,darwin,$(shell uname -s)/$(shell uname -m)))
 
@@ -58,7 +58,7 @@ all: matrice
 matrice: $(OBJS) $(USER_OBJS)
 	@echo 'Building target: $@'
 	@echo 'Invoking: NVCC Linker'
-	/usr/local/cuda/bin/nvcc --cudart static -L/usr/local/cuda/lib --relocatable-device-code=false -gencode arch=compute_32,code=compute_32 -gencode arch=compute_32,code=sm_32 -link -o  "matrice" $(OBJS) $(USER_OBJS) $(LIBS)
+	/usr/local/cuda-10.1/bin/nvcc --cudart static -L/usr/local/cuda/lib --relocatable-device-code=false -gencode arch=compute_52,code=compute_52 -gencode arch=compute_52,code=sm_52 -link -o  "matrice" $(OBJS) $(USER_OBJS) $(LIBS)
 	@echo 'Finished building target: $@'
 	@echo ' '
 
