@@ -20,7 +20,8 @@
 ////////////////////////////////////////////////////////////////////////////////
 void seuillage_C(float image_out[][SIZE_J][SIZE_I], float image_in[][SIZE_J][SIZE_I])
 {
-  int i, j, nr;
+  int i, j;
+  float nr;
   
 
   for (j = 0; j < SIZE_J; j++) {
