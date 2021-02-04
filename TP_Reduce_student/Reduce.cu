@@ -11,9 +11,15 @@
 #include <iostream>
 #include <cuda_runtime_api.h>
 #include <omp.h>
+
+#include <thrust/host_vector.h>
+#include <thrust/device_vector.h>
+#include <thrust/generate.h>
 #include <thrust/reduce.h>
+#include <thrust/functional.h>
+
+#include <cub/cub.cuh>
 #include "GpuTimer.h"
-#include "CpuTimer.h"
 
 #define CUDA_SAFE_CALL(call) \
   { \
@@ -31,7 +37,7 @@ __global__ void reduce_kernel( int n, const int *in_buffer, int *out_buffer, con
 {
   // Allocate shared memory inside the block.
   extern __shared__ int s_mem[];
-
+float my_sum=0;
   // The range of data to work with.
   int2 range = block_ranges[blockIdx.x];
 
@@ -118,7 +124,7 @@ __global__ void reduce_kernel_optimized( int n, const int *in_buffer, int *out_b
 {
   // The number of warps in the block.
   const int NUM_WARPS = BLOCK_DIM / WARP_SIZE;
-
+float my_sum=0;
   // Allocate shared memory inside the block.
   __shared__ volatile int s_mem[BLOCK_DIM];
 
@@ -257,8 +263,8 @@ int main( int, char ** )
   std::cout << std::endl;
   std::cout << "Computing on the CPU using 1 CPU thread" << std::endl;
   
-  CpuTimer cpu_timer;
-  cpu_timer.Start();
+  GpuTimer gpu_timer;
+  gpu_timer.Start();
 
   // Calculate the reference to compare with the device result.
   int sum = 0;
@@ -269,9 +275,9 @@ int main( int, char ** )
       sum += a_host[i];
   }
 
-  cpu_timer.Stop();
+  gpu_timer.Stop();
   
-  std::cout << "  Elapsed time: " << cpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
+  std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -282,7 +288,7 @@ int main( int, char ** )
   std::cout << std::endl;
   std::cout << "Computing on the CPU using " << omp_get_max_threads() << " OpenMP thread(s)" << std::endl;
   
-  cpu_timer.Start();
+  gpu_timer.Start();
 
   // Calculate the reference to compare with the device result.
   int omp_sum = 0;
@@ -297,9 +303,9 @@ int main( int, char ** )
     }
   }
 
-  cpu_timer.Stop();
+  gpu_timer.Stop();
   
-  std::cout << "  Elapsed time: " << cpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
+  std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
   
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -325,7 +331,7 @@ int main( int, char ** )
   std::cout << std::endl;
   std::cout << "Computing on the GPU using Thrust (transfers excluded)" << std::endl;
   
-  GpuTimer gpu_timer;
+
   gpu_timer.Start();
 
   // Launch the kernel on the GPU.
@@ -336,6 +342,42 @@ int main( int, char ** )
   }
 
   gpu_timer.Stop();
+  
+  std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  // Compute on the GPU using CUB
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  int cub_sum=0;
+
+  
+  std::cout << std::endl;
+  std::cout << "Computing on the GPU using CUB (transfers excluded)" << std::endl;
+  
+  int * sum_device=NULL;
+  cudaMalloc(&sum_device, sizeof(int));
+
+  void     *temp_storage_device = NULL;
+  size_t   temp_storage_bytes = 0;
+  cub::DeviceReduce::Sum(temp_storage_device, temp_storage_bytes, a_device ,sum_device, N);
+  // Allocate temporary storage
+  cudaMalloc(&temp_storage_device, temp_storage_bytes);
+  
+
+  gpu_timer.Start();
+  
+  // Run reduction
+  for( int i_test = 0 ; i_test < NUM_TESTS ; ++i_test )
+  {
+  cub::DeviceReduce::Sum(temp_storage_device, temp_storage_bytes, a_device, sum_device,N);
+  }
+
+  
+  gpu_timer.Stop();
+
+  CUDA_SAFE_CALL( cudaMemcpy( &cub_sum, sum_device, sizeof(int), cudaMemcpyDeviceToHost ) );
+
   
   std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
 
@@ -393,10 +435,11 @@ int main( int, char ** )
 
   std::cout << std::endl;
   std::cout << std::endl;
-  std::cout << "OpenMP results: ref= " << sum << " / sum= " << omp_sum << std::endl;
-  std::cout << "CUDA   results: ref= " << sum << " / sum= " << gpu_sum << std::endl;
-  std::cout << "Thrust results: ref= " << sum << " / sum= " << thrust_sum << std::endl;
-  std::cout << "Optim  results: ref= " << sum << " / sum= " << optim_gpu_sum << std::endl;
+  std::cout << "OpenMP      results: ref= " << sum << " / sum= " << omp_sum << std::endl;
+  std::cout << "Thrust      results: ref= " << sum << " / sum= " << thrust_sum << std::endl;
+  std::cout << "CUB         results: ref= " << sum << " / sum= " << cub_sum << std::endl;
+  std::cout << "CUDA        results: ref= " << sum << " / sum= " << gpu_sum << std::endl;
+  std::cout << "CUDA Optim  results: ref= " << sum << " / sum= " << optim_gpu_sum << std::endl;
   
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
