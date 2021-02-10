@@ -24,7 +24,7 @@ set(CUDA_NVCC_FLAGS "-lineinfo;-I\"${ROOT_DIR}/inc\" -I\"${ROOT_DIR}/src/CUDA\" 
 cuda_add_executable(matrice_CUDA ${CPP_FILES} ${CU_FILES} ${HEADER_FILES})
 set_target_properties(matrice_CUDA PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(matrice_CUDA PUBLIC ${ROOT_DIR}/inc/ /usr/local/cuda/samples/common/inc/)
-target_link_libraries(matrice_CUDA ${CUDA_CUBLAS_LIBRARIES})
+target_link_libraries(matrice_CUDA cublas)
 
 
 
