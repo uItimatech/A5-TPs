@@ -2,16 +2,3 @@
 **/.metadata
 **/RemoteSystemsTempFiles
 **/build
-/TP_matrice_CUDA_10/Release/src/matrixMul_C.d
-/TP_matrice_CUDA_10/Release/src/matrixMul_C.o
-/TP_matrice_CUDA_10/Release/src/matrixMul_CUBLAS.d
-/TP_matrice_CUDA_10/Release/src/matrixMul_CUBLAS.o
-/TP_matrice_CUDA_10/Release/src/matrixMul_cuda.d
-/TP_matrice_CUDA_10/Release/src/matrixMul_cuda.o
-/TP_matrice_CUDA_10/Release/src/matrixMul_main.d
-/TP_matrice_CUDA_10/Release/src/matrixMul_main.o
-/TP_matrice_CUDA_10/Release/makefile
-/TP_matrice_CUDA_10/Release/matrice
-/TP_matrice_CUDA_10/Release/nsightbuilddata
-/TP_matrice_CUDA_10/Release/sources.mk
-/TP_matrice_CUDA_10/Release/src/subdir.mk
