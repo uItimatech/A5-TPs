@@ -18,7 +18,7 @@
 #include <thrust/reduce.h>
 #include <thrust/functional.h>
 
-#include <cub/cub.cuh>
+//#include <cub/cub.cuh>
 #include "GpuTimer.h"
 
 #define CUDA_SAFE_CALL(call) \
@@ -349,7 +349,7 @@ int main( int, char ** )
   // Compute on the GPU using CUB
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  int cub_sum=0;
+  /*int cub_sum=0;
 
   
   std::cout << std::endl;
@@ -380,7 +380,7 @@ int main( int, char ** )
 
   
   std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
-
+*/
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Compute on the GPU
@@ -437,7 +437,7 @@ int main( int, char ** )
   std::cout << std::endl;
   std::cout << "OpenMP      results: ref= " << sum << " / sum= " << omp_sum << std::endl;
   std::cout << "Thrust      results: ref= " << sum << " / sum= " << thrust_sum << std::endl;
-  std::cout << "CUB         results: ref= " << sum << " / sum= " << cub_sum << std::endl;
+  //std::cout << "CUB         results: ref= " << sum << " / sum= " << cub_sum << std::endl;
   std::cout << "CUDA        results: ref= " << sum << " / sum= " << gpu_sum << std::endl;
   std::cout << "CUDA Optim  results: ref= " << sum << " / sum= " << optim_gpu_sum << std::endl;
   
