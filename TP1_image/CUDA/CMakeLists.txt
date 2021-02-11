@@ -11,8 +11,8 @@ list(APPEND HEADER_REP ${ROOT_DIR}/ ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES} "/
 
 #file(GLOB CPP_FILES ${ROOT_DIR}/src/CPP/*.cpp)
 #file(GLOB CU_FILES ${ROOT_DIR}/src/CPP/*.cu)
-set(CPP_FILES seuillage_C.cpp)
-set(CU_FILES ${ROOT_DIR}/seuillage_main.cu)
+set(CPP_FILES seuillage_C_solution.cpp)
+set(CU_FILES ${ROOT_DIR}/seuillage_main_solution.cu)
 #file(GLOB_RECURSE HEADER_FILES ${ROOT_DIR}/src/CUDA/*.cuh ${ROOT_DIR}/inc/*.h)
 
 
