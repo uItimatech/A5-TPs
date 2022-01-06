@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 2.8)
 project(matrice)
 
 set(ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/)
+set(CMAKE_C_COMPILER "gcc-8")
+set(CMAKE_CXX_COMPILER "g++-8")
 
 #set(CUDA_TOOLKIT_ROOT_DIR "/usr/local/cuda")
 
