@@ -1,6 +1,6 @@
 #cmake -DCMAKE_CUDA_FLAGS=”-arch=sm_30” ..
 cmake_minimum_required(VERSION 3.8)
-
+set(CMAKE_CUDA_COMPILER "/usr/local/cuda/bin/nvcc")
 project(Matrice_project LANGUAGES CXX CUDA)
 
 set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
