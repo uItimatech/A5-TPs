@@ -80,38 +80,38 @@ void compute_matrixMul_cuda(int N,Type_version_kernel version_kernel)
     cudaEvent_t record_event[5];
     float time_msec[4];
     for (int i=0;i<5;i++){
-    	checkCudaErrors(cudaEventCreate(record_event+i));   
+    	cudaEventCreate(record_event+i);   
 	}
 
     // Record the start event
-    checkCudaErrors(cudaDeviceSynchronize());
-    checkCudaErrors(cudaEventRecord(record_event[0], NULL));
+    cudaDeviceSynchronize();
+    cudaEventRecord(record_event[0], NULL);
 
     // allocate device memory
     float* d_A;
-    checkCudaErrors(cudaMalloc((void**) &d_A, mem_size_A));
+    cudaMalloc((void**) &d_A, mem_size_A);
     float* d_B;
-    checkCudaErrors(cudaMalloc((void**) &d_B, mem_size_B));
+    cudaMalloc((void**) &d_B, mem_size_B);
 
     // allocate device memory for result
     float* d_C;
-    checkCudaErrors(cudaMalloc((void**) &d_C, mem_size_C));
+    cudaMalloc((void**) &d_C, mem_size_C);
 
-    checkCudaErrors(cudaEventRecord(record_event[1], NULL));
-    checkCudaErrors(cudaEventSynchronize(record_event[1]));
+    cudaEventRecord(record_event[1], NULL);
+    cudaEventSynchronize(record_event[1]);
 
    
    
  
     // copy host memory to device
-    checkCudaErrors(cudaMemcpy(d_A, h_A, mem_size_A,
-                              cudaMemcpyHostToDevice) );
-    checkCudaErrors(cudaMemcpy(d_B, h_B, mem_size_B,
-                              cudaMemcpyHostToDevice) );
+    cudaMemcpy(d_A, h_A, mem_size_A,
+                              cudaMemcpyHostToDevice) ;
+    cudaMemcpy(d_B, h_B, mem_size_B,
+                              cudaMemcpyHostToDevice) ;
 
   
-   checkCudaErrors(cudaEventRecord(record_event[2], NULL));
-    checkCudaErrors(cudaEventSynchronize(record_event[2]));
+   cudaEventRecord(record_event[2], NULL);
+    cudaEventSynchronize(record_event[2]);
 
   
 
@@ -127,23 +127,23 @@ void compute_matrixMul_cuda(int N,Type_version_kernel version_kernel)
     }
 
 
-    checkCudaErrors(cudaEventRecord(record_event[3], NULL));
-    checkCudaErrors(cudaEventSynchronize(record_event[3]));
+    cudaEventRecord(record_event[3], NULL);
+    cudaEventSynchronize(record_event[3]);
    
 
     // copy result from device to host
-     checkCudaErrors(cudaMemcpy(h_C, d_C, mem_size_C,
-	cudaMemcpyDeviceToHost) );
+     cudaMemcpy(h_C, d_C, mem_size_C,
+	cudaMemcpyDeviceToHost) ;
 
-  checkCudaErrors(cudaEventRecord(record_event[4], NULL));
-    checkCudaErrors(cudaEventSynchronize(record_event[4]));
+  cudaEventRecord(record_event[4], NULL);
+    cudaEventSynchronize(record_event[4]);
 
 
 
-    checkCudaErrors(cudaEventElapsedTime(time_msec+0, record_event[0], record_event[1]));
-    checkCudaErrors(cudaEventElapsedTime(time_msec+1, record_event[1], record_event[2]));
-    checkCudaErrors(cudaEventElapsedTime(time_msec+2, record_event[2], record_event[3]));
-    checkCudaErrors(cudaEventElapsedTime(time_msec+3, record_event[3], record_event[4]));
+    cudaEventElapsedTime(time_msec+0, record_event[0], record_event[1]);
+    cudaEventElapsedTime(time_msec+1, record_event[1], record_event[2]);
+    cudaEventElapsedTime(time_msec+2, record_event[2], record_event[3]);
+    cudaEventElapsedTime(time_msec+3, record_event[3], record_event[4]);
     time_msec[4]=time_msec[0]+time_msec[1]+time_msec[2]+time_msec[3];
     printf("TOTAL : \t\t\t %f (ms) dont %.2f%% de gestion mémoire \n",time_msec[4],100*(time_msec[0]+time_msec[1]+time_msec[3])/time_msec[4]);
    
@@ -154,8 +154,8 @@ void compute_matrixMul_cuda(int N,Type_version_kernel version_kernel)
     free(h_B);
     free(h_C);
    
-    checkCudaErrors(cudaFree(d_A));
-    checkCudaErrors(cudaFree(d_B));
-    checkCudaErrors(cudaFree(d_C));
+    cudaFree(d_A);
+    cudaFree(d_B);
+    cudaFree(d_C);
 }
 

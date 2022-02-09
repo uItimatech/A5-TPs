@@ -87,21 +87,21 @@ void compute_matrixMul_C(int W){
     float* h_C = (float*) malloc(mem_size_C);
 
     // create and start timer
-    checkCudaErrors(cudaDeviceSynchronize());
+    cudaDeviceSynchronize();
 
     // Allocate CUDA events that we'll use for timing
     cudaEvent_t event[2];
 
-    checkCudaErrors(cudaEventCreate(event+0));
-    checkCudaErrors(cudaEventCreate(event+1));
+    cudaEventCreate(event+0);
+    cudaEventCreate(event+1);
 
-    checkCudaErrors(cudaEventRecord(event[0], NULL));
+    cudaEventRecord(event[0], NULL);
     computeGold(h_C, h_A, h_B, W, W, W);
-    checkCudaErrors(cudaEventRecord(event[1], NULL));
-    checkCudaErrors(cudaEventSynchronize(event[1]));
+    cudaEventRecord(event[1], NULL);
+    cudaEventSynchronize(event[1]);
 
     float msecTotal = 0.0f;
-    checkCudaErrors(cudaEventElapsedTime(&msecTotal, event[0], event[1]));
+    cudaEventElapsedTime(&msecTotal, event[0], event[1]);
 
     printf("Time= \t\t\t\t %.3f msec\n",msecTotal);
 

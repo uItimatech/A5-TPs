@@ -55,7 +55,7 @@
 int
 main(int argc, const char** argv)
 {
-findCudaDevice(argc,argv);
+//findCudaDevice(argc,argv);
 
   int n;
 
