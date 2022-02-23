@@ -281,7 +281,7 @@ int main( int, char ** )
 
   gpu_timer.Stop();
   
-  std::cout << "  Elapsed time: " << fpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
+  std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
