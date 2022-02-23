@@ -13,7 +13,6 @@
 #include <omp.h>
 #include <thrust/reduce.h>
 #include "GpuTimer.h"
-#include "CpuTimer.h"
 
 #define CUDA_SAFE_CALL(call) \
   { \
@@ -268,8 +267,8 @@ int main( int, char ** )
   std::cout << std::endl;
   std::cout << "Computing on the CPU using 1 CPU thread" << std::endl;
   
-  CpuTimer cpu_timer;
-  cpu_timer.Start();
+  GpuTimer gpu_timer;
+  gpu_timer.Start();
 
   // Calculate the reference to compare with the device result.
   int sum = 0;
@@ -280,9 +279,9 @@ int main( int, char ** )
       sum += a_host[i];
   }
 
-  cpu_timer.Stop();
+  gpu_timer.Stop();
   
-  std::cout << "  Elapsed time: " << cpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
+  std::cout << "  Elapsed time: " << fpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -293,7 +292,7 @@ int main( int, char ** )
   std::cout << std::endl;
   std::cout << "Computing on the CPU using " << omp_get_max_threads() << " OpenMP thread(s)" << std::endl;
   
-  cpu_timer.Start();
+  gpu_timer.Start();
 
   // Calculate the reference to compare with the device result.
   int omp_sum = 0;
@@ -308,9 +307,9 @@ int main( int, char ** )
     }
   }
 
-  cpu_timer.Stop();
+  gpu_timer.Stop();
   
-  std::cout << "  Elapsed time: " << cpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
+  std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
   
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -336,7 +335,6 @@ int main( int, char ** )
   std::cout << std::endl;
   std::cout << "Computing on the GPU using Thrust (transfers excluded)" << std::endl;
   
-  GpuTimer gpu_timer;
   gpu_timer.Start();
 
   // Launch the kernel on the GPU.
