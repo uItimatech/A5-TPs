@@ -339,9 +339,10 @@ int main( int, char ** )
 
   // Launch the kernel on the GPU.
   int thrust_sum = 0;
+  thrust::device_ptr<int> aptr = thrust::device_pointer_cast(a_device);
   for( int i_test = 0 ; i_test < NUM_TESTS ; ++i_test )
   {
-    thrust_sum = thrust::reduce( thrust::device_ptr<int>(a_device), thrust::device_ptr<int>(a_device+N) );
+    thrust_sum = thrust::reduce( aptr, aptr+N );
   }
 
   gpu_timer.Stop();
