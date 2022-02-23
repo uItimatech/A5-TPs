@@ -12,6 +12,8 @@
 #include <cuda_runtime_api.h>
 #include <omp.h>
 #include <thrust/reduce.h>
+#include <thrust/device_ptr.h>
+#include <thrust/execution_policy.h>
 #include "GpuTimer.h"
 
 #define CUDA_SAFE_CALL(call) \
