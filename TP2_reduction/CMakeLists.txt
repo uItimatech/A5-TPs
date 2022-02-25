@@ -12,7 +12,7 @@ list(APPEND HEADER_REP ${ROOT_DIR}/ ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES} "/
 
 #file(GLOB CPP_FILES ${ROOT_DIR}/src/CPP/*.cpp)
 #file(GLOB CU_FILES ${ROOT_DIR}/src/CPP/*.cu)
-set(CU_FILES ${ROOT_DIR}/Reduce.cu)
+set(CU_FILES ${ROOT_DIR}/Reduce_solution.cu)
 #file(GLOB_RECURSE HEADER_FILES ${ROOT_DIR}/src/CUDA/*.cuh ${ROOT_DIR}/inc/*.h)
 
 
