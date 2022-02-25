@@ -47,13 +47,23 @@ __global__ void reduce_kernel( int n, const int *in_buffer, int *out_buffer, con
   // Make sure all the threads have copied their value in shared memory.
   __syncthreads();
 
+  int offset ;
   // Compute the sum inside the block.
-  for( int offset = blockDim.x / 2 ; offset > 0 ; offset /= 2 )
+  for(offset = blockDim.x / 2 ; offset > 16 ; offset /= 2 )
   {
     if( threadIdx.x < offset )
       s_mem[threadIdx.x] += s_mem[threadIdx.x + offset];
     __syncthreads( );
   }
+
+  //INSIDE WARP 0 SYNC NOT NECESSARY
+  for(; offset > 0 ; offset /= 2 )
+  {
+    if( threadIdx.x < offset )
+      s_mem[threadIdx.x] += s_mem[threadIdx.x + offset];
+    //__syncthreads( );
+  }
+
 
   // The first thread of the block stores its result.
   if( threadIdx.x == 0 )
@@ -148,11 +158,13 @@ __global__ void reduce_kernel_optimized( int n, const int *in_buffer, int *out_b
   for( int offset = 16 ; offset > 1 ; offset >>= 1 )
     if( lane_id < offset )
       s_mem[threadIdx.x] = my_sum += s_mem[threadIdx.x + offset];
+
   __syncthreads();
   
   // Each warp leader stores the result for the warp.
   if( lane_id == 0 )
     s_mem[warp_id] = my_sum += s_mem[threadIdx.x+1];
+
   __syncthreads();
 
   if( warp_id == 0 )
@@ -223,6 +235,118 @@ int reduce_on_gpu_optimized( int n, const int *a_device )
   return result;
 }
 
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// G P U   R E D U C T I O N :   O P T I M I Z E D  WITHOUT MYSUM+=   V E R S I O N
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+template< int BLOCK_DIM > 
+__global__ void reduce_kernel_optimized_wo_mysum( int n, const int *in_buffer, int *out_buffer, const int2 *__restrict block_ranges )
+{
+  // The number of warps in the block.
+  const int NUM_WARPS = BLOCK_DIM / WARP_SIZE;
+
+  // Allocate shared memory inside the block.
+  __shared__ volatile int s_mem[BLOCK_DIM];
+
+  // The range of data to work with.
+  int2 range = block_ranges[blockIdx.x];
+
+  // Warp/lane IDs.
+  const int warp_id = threadIdx.x / WARP_SIZE;
+  const int lane_id = threadIdx.x % WARP_SIZE;
+
+  // Compute the sum of my elements.
+  int my_sum = 0;
+  for( int idx = range.x + threadIdx.x ; idx < range.y ; idx += BLOCK_DIM )
+    my_sum += in_buffer[idx];
+
+  // Copy my sum in shared memory.
+  s_mem[threadIdx.x] = my_sum;
+
+  // Compute the sum inside each warp.
+  #pragma unroll
+  for( int offset = 16 ; offset > 0 ; offset >>= 1 )
+    if( lane_id < offset )
+      s_mem[threadIdx.x] += s_mem[threadIdx.x + offset];
+
+  __syncthreads();
+  
+  // Each warp leader stores the result for the warp.
+  if( lane_id == 0 )
+    s_mem[warp_id] = s_mem[threadIdx.x];
+
+  __syncthreads();
+
+  if( warp_id == 0 )
+  {
+   // Sum the results of the warps.
+    #pragma unroll
+    for( int offset = NUM_WARPS / 2 ; offset > 0 ; offset >>= 1 )
+      if( threadIdx.x < offset )
+        s_mem[threadIdx.x] += s_mem[threadIdx.x + offset]; 
+  }
+
+  // The 1st thread stores the result of the block.
+  if( threadIdx.x == 0 )
+    out_buffer[blockIdx.x] = s_mem[0];
+}
+
+template< int BLOCK_DIM >
+int reduce_on_gpu_optimized_wo_mysum( int n, const int *a_device )
+{
+  // Compute the size of the grid.
+  const int grid_dim    = std::min( BLOCK_DIM, (n + BLOCK_DIM-1) / BLOCK_DIM );
+  const int num_threads = BLOCK_DIM * grid_dim;
+
+  // Compute the number of elements per block.
+  const int elements_per_block = BLOCK_DIM * ((n + num_threads - 1) / num_threads);
+
+  // Allocate memory for temporary buffers.
+  int  *partial_sums = NULL;
+  int2 *block_ranges = NULL;
+
+  CUDA_SAFE_CALL( cudaMalloc( (void **) &partial_sums, BLOCK_DIM * sizeof(int ) ) );
+  CUDA_SAFE_CALL( cudaMalloc( (void **) &block_ranges, grid_dim  * sizeof(int2) ) );
+
+  // Compute the ranges for the blocks.
+  int sum = 0;
+  int2 *block_ranges_on_host = new int2[grid_dim];
+  for( int block_idx = 0 ; block_idx < grid_dim ; ++block_idx )
+  {
+    block_ranges_on_host[block_idx].x = sum;
+    block_ranges_on_host[block_idx].y = std::min( sum += elements_per_block, n );
+  }
+  CUDA_SAFE_CALL( cudaMemcpy( block_ranges, block_ranges_on_host, grid_dim * sizeof(int2), cudaMemcpyHostToDevice ) );
+  delete[] block_ranges_on_host;
+
+  // First round: Compute a partial sum for all blocks.
+  reduce_kernel_optimized_wo_mysum<BLOCK_DIM><<<grid_dim, BLOCK_DIM>>>( n, a_device, partial_sums, block_ranges );
+  CUDA_SAFE_CALL( cudaGetLastError() );
+
+  // Set the ranges for the second kernel call.
+  int2 block_range = make_int2( 0, grid_dim );
+  CUDA_SAFE_CALL( cudaMemcpy( block_ranges, &block_range, sizeof(int2), cudaMemcpyHostToDevice ) );
+
+  // Second round: Compute the final sum by summing the partial results of all blocks.
+  reduce_kernel_optimized_wo_mysum<BLOCK_DIM><<<1, BLOCK_DIM>>>( grid_dim, partial_sums, partial_sums, block_ranges );
+  CUDA_SAFE_CALL( cudaGetLastError() );
+
+  // Read the result from device memory.
+  int result;
+  CUDA_SAFE_CALL( cudaMemcpy( &result, partial_sums, sizeof(int), cudaMemcpyDeviceToHost ) );
+
+  // Free temporary memory.
+  CUDA_SAFE_CALL( cudaFree( block_ranges ) );
+  CUDA_SAFE_CALL( cudaFree( partial_sums ) );
+
+  return result;
+}
+
+
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // M A I N
@@ -234,7 +358,8 @@ int main( int, char ** )
   const int NUM_TESTS = 10;
 
   // The number of elements in the problem.
-  const int N = 512 * 131072;
+  const int N = 256*256*1024;
+  //const int N = 256*256*8;
 
   std::cout << "Computing a reduction on " << N << " elements" << std::endl;
 
@@ -397,6 +522,30 @@ int main( int, char ** )
   
   std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
 
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  // Compute on the GPU (optimized version without mysum+=)
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  std::cout << std::endl;
+  std::cout << "Computing on the GPU using a tuned version  without my_sum (transfers excluded)" << std::endl;
+  
+  gpu_timer.Start();
+
+  
+  // Launch the kernel on the GPU.
+  int optim_gpu_sum_wo_mysum = 0;
+  for( int i_test = 0 ; i_test < NUM_TESTS ; ++i_test )
+  {
+    optim_gpu_sum_wo_mysum = reduce_on_gpu_optimized_wo_mysum<BLOCK_DIM>( N, a_device );
+  }
+  
+  gpu_timer.Stop();
+  
+  std::cout << "  Elapsed time: " << gpu_timer.Elapsed() / NUM_TESTS << "ms" << std::endl;
+
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   // Validate results
@@ -409,6 +558,7 @@ int main( int, char ** )
   std::cout << "CUDA   results: ref= " << sum << " / sum= " << gpu_sum << std::endl;
   std::cout << "Thrust results: ref= " << sum << " / sum= " << thrust_sum << std::endl;
   std::cout << "Optim  results: ref= " << sum << " / sum= " << optim_gpu_sum << std::endl;
+  std::cout << "Optim without mysum+=  results: ref= " << sum << " / sum= " << optim_gpu_sum_wo_mysum << std::endl;
   
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
