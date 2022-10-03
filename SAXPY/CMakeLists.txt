@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 2.8)
 
-project(seuillage LANGUAGES CXX CUDA)
+project(saxpy LANGUAGES CXX CUDA)
 set(ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/)
 #set(CMAKE_C_COMPILER "gcc-8")
 #set(CMAKE_CXX_COMPILER "g++-8")
@@ -20,9 +20,9 @@ set(CUDA_SEPARABLE_COMPILATION ON)
 set(CUDA_NVCC_FLAGS "-lineinfo;-I\"${ROOT_DIR}/inc\" -I\"${ROOT_DIR}/\" -I\"/usr/local/cuda/samples/common/inc/\"")
 
 
-add_executable(seuillage_CUDA ${CPP_FILES} ${CU_FILES} ${HEADER_FILES})
-set_target_properties(seuillage_CUDA PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_include_directories(seuillage_CUDA PUBLIC ${ROOT_DIR}/inc/ /usr/local/cuda/samples/common/inc/)
+add_executable(saxpy_CUDA ${CPP_FILES} ${CU_FILES} ${HEADER_FILES})
+set_target_properties(saxpy_CUDA PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(saxpy_CUDA PUBLIC ${ROOT_DIR}/inc/ /usr/local/cuda/samples/common/inc/)
 
 
 
