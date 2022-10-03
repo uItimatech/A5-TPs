@@ -20,12 +20,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 void saxpy_C(float *vector_SAXPY, float A, float *vector_X, float *vector_Y, int N)
 {
-  int i; 
-  
-	  for (i = 0; i < N; i++) {
-		  vector_SAXPY[i]=A*vector_X[i]+vector_Y[i];
-	  }
-  
+  // A VOUS DE CODER
 }
 
 

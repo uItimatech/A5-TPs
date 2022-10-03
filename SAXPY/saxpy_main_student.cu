@@ -30,9 +30,7 @@ using namespace std;
 
 __global__ void saxpy_kernel(float *vector_SAXPY, float A, float *vector_X, float *vector_Y, int N)
 {
-	unsigned int i = blockDim.x * blockIdx.x + threadIdx.x;
-	
-	vector_SAXPY[i]=A*vector_X[i]+vector_Y[i];
+	// A VOUS DE CODER
 
 }
 
@@ -67,20 +65,19 @@ runTest( int argc, char** argv)
 {
 	cudaError_t error;
 
-	int N=256*256;
+	unsigned long int N=256*1024;
 
 	const unsigned int mem_size = N*sizeof(float);
 	// allocate host memory
 	float* h_vector_X = (float*) malloc(mem_size);
 	float* h_vector_Y = (float*) malloc(mem_size);
-	float* h_vector_SAXPY = (float*) malloc(mem_size);
 
 	//Initilaisation des données d'entrée
-	float A=0.2;
+	float A=1.0;
 
 	for (int i=0;i<N;i++){
-		h_vector_X[i]=1.0/(float)i;
-		h_vector_Y[i]=(float)i;
+		h_vector_X[i]=(float)rand();
+		h_vector_Y[i]=(float)rand();
 	}
 
 
@@ -102,7 +99,7 @@ runTest( int argc, char** argv)
 	error = cudaEventRecord(start, NULL);
 	error = cudaEventSynchronize(start);
 	//Seuillage sur CPU
-	saxpy_C(h_vector_SAXPY, A, h_vector_X, h_vector_Y, N);
+	// A VOUS DE CODER
 
 	// Record the start event
 	error = cudaEventRecord(stop, NULL);
@@ -122,6 +119,14 @@ runTest( int argc, char** argv)
 
 	printf("SAXPY GPU\n");
 
+float* h_vector_SAXPY_GPU = (float*) malloc(mem_size);
+
+	// images on device memory
+	float* d_vector_X;
+	float* d_vector_Y;
+	float* d_vector_SAXPY;
+
+
 	cudaEvent_t start_mem,stop_mem;
 	error = cudaEventCreate(&start_mem);
 	error = cudaEventCreate(&stop_mem);
@@ -131,21 +136,12 @@ runTest( int argc, char** argv)
 
 
 
-	float* h_vector_SAXPY_GPU = (float*) malloc(mem_size);
-
-	// images on device memory
-	float* d_vector_X;
-	float* d_vector_Y;
-	float* d_vector_SAXPY;
-
+	
 	// Alocation mémoire de d_vector_X, d_vector_Y et d_vector_SAXPY sur la carte GPU
-	cudaMalloc( (void**)&d_vector_X, mem_size);
-	cudaMalloc( (void**)&d_vector_Y, mem_size);
-	cudaMalloc( (void**)&d_vector_SAXPY, mem_size);
+	// A VOUS DE CODER
 
 	// copy host memory to device
-	cudaMemcpy(d_vector_X, h_vector_X, mem_size, cudaMemcpyHostToDevice);
-	cudaMemcpy(d_vector_Y, h_vector_Y, mem_size, cudaMemcpyHostToDevice);
+	// A VOUS DE CODER
 
 
 	error = cudaEventRecord(stop_mem, NULL);
@@ -155,25 +151,23 @@ runTest( int argc, char** argv)
 	error = cudaEventElapsedTime(&msecMem, start, stop_mem);
 
 	// setup execution parameters -> découpage en threads
-	dim3 threadsParBloc(256);
-	dim3 tailleGrille(iDivUp(N/256);
+	// A VOUS DE CODER
 
 
 	// lancement des threads executé sur la carte GPU
 	// A VOUS DE CODER
-	saxpy_kernel<<<tailleGrille, threadsParBloc>>>(d_vector_SAXPY, A, d_vector_X, d_vector_Y, N);
 
 	error = cudaEventRecord(start_mem, NULL);
 	error = cudaEventSynchronize(start_mem);
 
 	// copy result from device to host
-	cudaMemcpy(h_vector_SAXPY_GPU, d_vector_SAXPY, mem_size, cudaMemcpyDeviceToHost);
-
+	// A VOUS DE CODER
 
 	// cleanup device memory
-	cudaFree(d_vector_X);
-	cudaFree(d_vector_Y);
-	cudaFree(d_vector_SAXPY);
+	// COMMENTAIRES A ENLEVER
+	//cudaFree(d_vector_X);
+	//cudaFree(d_vector_Y);
+	//cudaFree(d_vector_SAXPY);
 
 
 	error = cudaEventRecord(stop, NULL);
