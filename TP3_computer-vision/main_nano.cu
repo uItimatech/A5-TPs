@@ -25,7 +25,7 @@ int main(int, char **) {
   int display_height = 360;
   int framerate = 60;
   int flip_method = 0;
-  char c = '1';
+  int c = '1';
 
   std::string pipeline =
       gstreamer_pipeline(capture_width, capture_height, display_width,

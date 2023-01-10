@@ -28,37 +28,24 @@ Mat get_frame(Mat frame)
 
 Mat seuillage(Mat frame)
 { 
-	float nr;
-	uchar r,v,b;
+	float nr;//ratio de rouge
+	uchar r,v,b;//niveau de rouge, vert et bleu
 	Mat frame_out;
 	frame_out.create(frame.rows,frame.cols,CV_8UC3);
 
 	if (frame.empty())
 	exit(0);
 	
-	for(int i = 0; i < frame.rows; i++)
-	{
-		for(int j = 0; j < frame.cols; j++)
-		{
-			
-			b = frame.at<Vec3b>(i,j)[0];
-			v = frame.at<Vec3b>(i,j)[1];
-			r = frame.at<Vec3b>(i,j)[2];
-			
-			nr = r/sqrt(r*r+b*b+v*v);
-			
-			if (nr > 0.7){
-				frame_out.at<Vec3b>(i,j)[0] = b;
-				frame_out.at<Vec3b>(i,j)[1] = r;
-				frame_out.at<Vec3b>(i,j)[2] = r;
-			}
-			else{
-				frame_out.at<Vec3b>(i,j)[0] = b;
-				frame_out.at<Vec3b>(i,j)[1] = v;
-				frame_out.at<Vec3b>(i,j)[2] = r;
-			}
-		}
-	}
+//frame.rows : nombre de lignes de l'image
+//frame.cols : nombre de colonnes de l'image
+//frame.at<Vec3b>(i,j)[0] : niveau de bleu du pixel (i,j) 
+//frame.at<Vec3b>(i,j)[1] : niveau de vert du pixel (i,j) 
+//frame.at<Vec3b>(i,j)[2] : niveau de rouge du pixel (i,j) 
+
+	//TODO
+
+
+
 	return frame_out;
 }
 
@@ -76,14 +63,14 @@ Mat contour(Mat frame)
 	if (frame.empty())
 	exit(0);
 	
-	for (int i=1;i<frame.rows;i++){
-		for (int j=1;j<frame.cols;j++){
-			short temp;
-			temp = (-1)*(short)frame_grayt.at<uchar>(i,j-1)+(-1)*(short)frame_grayt.at<uchar>(i-1,j)+(-1)*(char)frame_grayt.at<uchar>(i,j+1)+(-1)*(short)frame_grayt.at<uchar>(i+1,j)+4*(short)frame_grayt.at<uchar>(i,j);
-			
-			frame_out.at<uchar>(i,j)=(uchar)abs(temp);
-		}
-	}
+//frame.rows : nombre de lignes de l'image
+//frame.cols : nombre de colonnes de l'image
+//frame.at<Vec3b>(i,j)[0] : niveau de bleu du pixel (i,j) 
+//frame.at<Vec3b>(i,j)[1] : niveau de vert du pixel (i,j) 
+//frame.at<Vec3b>(i,j)[2] : niveau de rouge du pixel (i,j) 
+
+	//TODO
+	
 	return frame_out;
 }
 
