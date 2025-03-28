@@ -103,4 +103,3 @@ imwrite(ima_out_v3,'../Image/ferrari_out_v3.jpg','jpg');
 fid = fopen('../Image/ferrari_out.raw', 'w');
 fwrite(fid, ima_out_v3, 'single');
 fclose(fid);
-
