@@ -44,7 +44,20 @@ Mat seuillage(Mat frame)
 
 	//TODO
 
+	int i, j; 
+  
+  
 
+	for (j = 0; j < frame.cols; j++) {
+    for (i = 0; i <frame.rows ; i++) {
+  nr = frame.at<Vec3b>(i,j)[2]/sqrt(frame.at<Vec3b>(i,j)[0]*frame.at<Vec3b>(i,j)[0] + frame.at<Vec3b>(i,j)[1]*frame.at<Vec3b>(i,j)[1] + frame.at<Vec3b>(i,j)[2]*frame.at<Vec3b>(i,j)[2]);
+  
+  (nr > 0.7)?(frame_out.at<Vec3b>(i,j)[1] = frame.at<Vec3b>(i,j)[2]):(frame_out.at<Vec3b>(i,j)[1] = frame.at<Vec3b>(i,j)[1]);
+  
+    frame_out.at<Vec3b>(i,j)[0] = frame.at<Vec3b>(i,j)[0];
+    frame_out.at<Vec3b>(i,j)[2] = frame.at<Vec3b>(i,j)[2];
+    }
+	}
 
 	return frame_out;
 }
