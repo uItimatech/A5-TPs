@@ -18,9 +18,21 @@
 ////////////////////////////////////////////////////////////////////////////////
 //! Compute reference data set
 ////////////////////////////////////////////////////////////////////////////////
-void seuillage_C(float image_out[][SIZE_J][SIZE_I], float image_in[][SIZE_J][SIZE_I]) 
+void seuillage_C(float image_out[][SIZE_J][SIZE_I], float image_in[][SIZE_J][SIZE_I])
 {
+  int i, j; 
+  
+  float nr;
+  
 
+  for (j = 0; j < SIZE_J; j++) {
+	  for (i = 0; i < SIZE_I; i++) {
+		  nr = image_in[0][j][i]/sqrt(image_in[0][j][i]*image_in[0][j][i] + image_in[1][j][i]*image_in[1][j][i] + image_in[2][j][i]*image_in[2][j][i]);
+		  (nr > 0.7)?(image_out[1][j][i] = image_in[0][j][i]):(image_out[1][j][i] = image_in[1][j][i]);
+		  image_out[0][j][i] = image_in[0][j][i];
+		  image_out[2][j][i] = image_in[2][j][i];
+	  }
+  }
 
 }
 
