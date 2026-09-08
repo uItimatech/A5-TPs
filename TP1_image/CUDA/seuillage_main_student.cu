@@ -28,11 +28,12 @@ using namespace std;
 
 #include "seuillage.h"
 
+#define TAILLE_BLOC_X 16
+#define TAILLE_BLOC_Y 16
+
 __global__ void seuillage_kernel(float d_image_in[][SIZE_J][SIZE_I],float d_image_out[][SIZE_J][SIZE_I])
 {
-
-	// A VOUS DE CODER
-
+	
 }
 
 
@@ -52,6 +53,10 @@ main( int argc, char** argv)
 {
 
 	runTest( argc, argv);
+}
+
+__host__ static int iDivUp(int a, int b) {
+	return ((a % b != 0) ? (a / b + 1): (a/b));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -136,13 +141,14 @@ runTest( int argc, char** argv)
 	float* d_image_in;
 	float* d_image_out;
 
-
+	unsigned long taille_totale = 3*SIZE_J*SIZE_I*sizeof(float);
 
 	// Alocation mémoire de d_image_in et d_image_out sur la carte GPU
-	// A VOUS DE CODER
+	cudaMalloc( (void**)&d_image_in, taille_totale);
+	cudaMalloc( (void**)&d_image_out, taille_totale);
 
 	// copy host memory to device
-	// A VOUS DE CODER
+	cudaMemcpy(d_image_in, h_image_in, taille_totale, cudaMemcpyHostToDevice);
 
 	error = cudaEventRecord(stop_mem, NULL);
 	// Wait for the stop event to complete
@@ -151,32 +157,29 @@ runTest( int argc, char** argv)
 	error = cudaEventElapsedTime(&msecMem, start, stop_mem);
 
 	// setup execution parameters -> découpage en threads
-	// A VOUS DE CODER
+	dim3 threadsParBloc(TAILLE_BLOC_X, TAILLE_BLOC_Y);
+	dim3 tailleGrille(iDivUp(SIZE_I, TAILLE_BLOC_X), iDivUp(SIZE_J, TAILLE_BLOC_Y));
 
 
 
-
+	seuillage_kernel<<<tailleGrille, threadsParBloc>>>((float (*)[SIZE_J][SIZE_I])d_image_in, (float (*)[SIZE_J][SIZE_I])d_image_out);
 
 	// lancement des threads executé sur la carte GPU
 	// A VOUS DE CODER
 	// INDICATION : pour les parametres de la fonction kernel seuillage_kernel, vous ferez un changement de type (float *) vers  (float (*)[SIZE_J][SIZE_I])
 	// inspirez vous du lancement de la fonction seuillage_C dans le main.
 
-	// Record the start event
-
-
 
 	error = cudaEventRecord(start_mem, NULL);
 	error = cudaEventSynchronize(start_mem);
 
-	// copy result from device to    host
-	// A VOUS DE CODER
+	// copy result from device to host
+	cudaMemcpy(h_image_out_GPU, d_image_out, taille_totale, cudaMemcpyDeviceToHost);
 
 
 	// cleanup device memory
-	//ENLEVEZ LES COMMENTAIRES
-	//cudaFree(d_image_in);
-	//cudaFree(d_image_out);
+	cudaFree(d_image_in);
+	cudaFree(d_image_out);
 
 
 	error = cudaEventRecord(stop, NULL);
@@ -202,8 +205,4 @@ runTest( int argc, char** argv)
 	free(h_image_in);
 	free(h_image_out_GPU);
 	free(h_image_out_CPU);
-
-
-
-
 }
