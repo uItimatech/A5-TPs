@@ -28,10 +28,19 @@ using namespace std;
 
 #include "seuillage.h"
 
+#define BLOCK_SIZE_I 16
+#define BLOCK_SIZE_J 16
+
 __global__ void seuillage_kernel(float d_image_in[][SIZE_J][SIZE_I],float d_image_out[][SIZE_J][SIZE_I])
 {
 
-	// A VOUS DE CODER
+	int i= DimBlock.x*IdxBlock.x+IdxThead.x;
+	int j= DimBlock.y*IdxBlock.y+IdxThead.y;
+	
+	if(i<SIZE_I && j<SIZE_J){
+		
+		
+		}
 
 }
 
@@ -135,14 +144,18 @@ runTest( int argc, char** argv)
 	// images on device memory
 	float* d_image_in;
 	float* d_image_out;
-
+	
+	unsigned int taille_totale=SIZE_I*SIZE_J*sizeof(float);
 
 
 	// Alocation mémoire de d_image_in et d_image_out sur la carte GPU
 	// A VOUS DE CODER
+	cudaMalloc(&d_image_in, taille_totale);
+	cudaMalloc(&d_image_out, taille_totale);
 
 	// copy host memory to device
 	// A VOUS DE CODER
+	cudaMemcpy(d_image_in,h_image_in,taille_totale,cudaMemcpyHostToDevice);
 
 	error = cudaEventRecord(stop_mem, NULL);
 	// Wait for the stop event to complete
@@ -152,13 +165,14 @@ runTest( int argc, char** argv)
 
 	// setup execution parameters -> découpage en threads
 	// A VOUS DE CODER
-
-
-
+	dim3 Theard(80,60);
+	dim3 Block(BLOCK_SIZE_J,BLOCK_SIZE_I);
 
 
 	// lancement des threads executé sur la carte GPU
 	// A VOUS DE CODER
+	seuillage_kernel<<<Block,Theard>>>(d_image_in,d_image_out)
+	
 	// INDICATION : pour les parametres de la fonction kernel seuillage_kernel, vous ferez un changement de type (float *) vers  (float (*)[SIZE_J][SIZE_I])
 	// inspirez vous du lancement de la fonction seuillage_C dans le main.
 
@@ -171,12 +185,13 @@ runTest( int argc, char** argv)
 
 	// copy result from device to    host
 	// A VOUS DE CODER
+	cudaMemcpy(h_image_out_GPU,d_image_out,taille_totale,cudaMemcpyDeviceToHost);
 
 
 	// cleanup device memory
 	//ENLEVEZ LES COMMENTAIRES
-	//cudaFree(d_image_in);
-	//cudaFree(d_image_out);
+	cudaFree(d_image_in);
+	cudaFree(d_image_out);
 
 
 	error = cudaEventRecord(stop, NULL);
