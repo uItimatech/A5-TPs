@@ -1,0 +1,11 @@
+CPU execution time 27.592031 ms
+
+avec 	for(i=0;i<SIZE_I;i++){
+	for(j=0;j<SIZE_J;j++){
+
+
+
+et CPU execution time 14.673312 ms
+
+avec   	for(j=0;j<SIZE_J;j++){
+		for(i=0;i<SIZE_I;i++){
