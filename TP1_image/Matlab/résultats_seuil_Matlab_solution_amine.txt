@@ -1,0 +1,18 @@
+>> seuil_Matlab_solution
+
+taille =
+
+         960        1280           3
+
+
+taille =
+
+         960        1280           3
+
+VERSION 1
+Elapsed time is 0.187780 seconds.
+VERSION 2
+Elapsed time is 0.052235 seconds.
+VERSION 3
+Elapsed time is 0.032751 seconds.
+>> 
