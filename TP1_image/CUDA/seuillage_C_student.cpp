@@ -14,12 +14,36 @@
 */
 
 #include "seuillage.h"
+#include "math.h"
+
+#define POW2(x) ((x)*(x))
 
 ////////////////////////////////////////////////////////////////////////////////
 //! Compute reference data set
 ////////////////////////////////////////////////////////////////////////////////
 void seuillage_C(float image_out[][SIZE_J][SIZE_I], float image_in[][SIZE_J][SIZE_I]) 
 {
+	unsigned int i , j;
+	float n;
+	
+	for(i=0;i<SIZE_I;i++){
+		for(j=0;j<SIZE_J;j++){
+		
+			n=image_in[0][j][i]/sqrt(POW2(image_in[0][j][i])+POW2(image_in[1][j][i])+POW2(image_in[2][j][i]));
+			if(n>0.7){
+				image_out[0][j][i]=image_in[0][j][i];
+				image_out[1][j][i]=image_in[0][j][i];
+				image_out[2][j][i]=image_in[2][j][i];
+				
+				}else{
+					
+					image_out[0][j][i]=image_in[0][j][i];
+					image_out[1][j][i]=image_in[1][j][i];
+					image_out[2][j][i]=image_in[2][j][i];
+					
+					}
+			}
+		}
 
 
 }

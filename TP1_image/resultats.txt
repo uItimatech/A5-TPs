@@ -1,0 +1,15 @@
+- MATLAB:
+Boucle for: 0.952353 s
+Boucle optimisée: 0.043876 s
+Opérations matricielles: 0.016242 s
+
+- CUDA (PC):
+CPU (i, j): 27.592031 ms
+CPU (j, i): 14.673312 ms
+GPU: 
+
+- CUDA (Jetson Nano):
+CPU (i, j): 269.311035 ms
+CPU (j, i): 136.996674 ms
+GPU: 
+
